@@ -1,7 +1,8 @@
 import axiosClient from './axiosClient'
 
 export const getBoards = (options) => axiosClient.get('/api/boards', options)
-export const getBoard = (id) => axiosClient.get(`/api/boards/${id}`)
+export const getBoard = (id, options) =>
+  axiosClient.get(`/api/boards/${id}`, options)
 
 export const createBoard = (data) =>
   axiosClient.post('/api/boards', data)
