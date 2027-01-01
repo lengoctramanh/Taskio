@@ -9,6 +9,8 @@ function Login() {
     email: '',
     password: '',
   })
+  const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   const handleChange = (event) => {
     setForm({
@@ -19,10 +21,20 @@ function Login() {
 
   const handleSubmit = async (event) => {
     event.preventDefault()
+    if (submitting) return
 
-    const response = await axiosClient.post('/api/auth/login', form)
-    saveToken(response.data.token)
-    navigate('/')
+    setError('')
+    setSubmitting(true)
+
+    try {
+      const response = await axiosClient.post('/api/auth/login', form)
+      saveToken(response.data.token)
+      navigate('/dashboard')
+    } catch (error) {
+      setError(error.response?.data?.message || 'Không thể đăng nhập. Vui lòng thử lại.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -47,8 +59,16 @@ function Login() {
         className="mb-4 w-full rounded border px-3 py-2"
       />
 
-      <button className="w-full rounded bg-slate-900 px-4 py-2 text-white">
-        Login
+      {error && (
+        <p role="alert" className="mb-4 text-sm text-red-700">{error}</p>
+      )}
+
+      <button
+        type="submit"
+        disabled={submitting}
+        className="w-full rounded bg-slate-900 px-4 py-2 text-white disabled:opacity-50"
+      >
+        {submitting ? 'Đang đăng nhập…' : 'Login'}
       </button>
 
       <p className="mt-4 text-sm">

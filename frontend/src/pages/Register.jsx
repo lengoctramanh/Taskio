@@ -9,6 +9,8 @@ function Register() {
     email: '',
     password: '',
   })
+  const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   const handleChange = (event) => {
     setForm({
@@ -19,9 +21,18 @@ function Register() {
 
   const handleSubmit = async (event) => {
     event.preventDefault()
+    if (submitting) return
 
-    await axiosClient.post('/api/auth/register', form)
-    navigate('/login')
+    setError('')
+    setSubmitting(true)
+    try {
+      await axiosClient.post('/api/auth/register', form)
+      navigate('/login')
+    } catch (error) {
+      setError(error.response?.data?.message || 'Không thể đăng ký. Vui lòng thử lại.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -54,8 +65,16 @@ function Register() {
         className="mb-4 w-full rounded border px-3 py-2"
       />
 
-      <button className="w-full rounded bg-slate-900 px-4 py-2 text-white">
-        Register
+      {error && (
+        <p role="alert" className="mb-4 text-sm text-red-700">{error}</p>
+      )}
+
+      <button
+        type="submit"
+        disabled={submitting}
+        className="w-full rounded bg-slate-900 px-4 py-2 text-white disabled:opacity-50"
+      >
+        {submitting ? 'Đang đăng ký…' : 'Register'}
       </button>
 
       <p className="mt-4 text-sm">

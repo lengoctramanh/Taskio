@@ -18,7 +18,7 @@ function MainLayout() {
           </Link>
 
           <nav className="flex items-center gap-4">
-            <Link to="/" className="text-sm font-medium">
+            <Link to="/dashboard" className="text-sm font-medium">
               Dashboard
             </Link>
             <Link to="/profile" className="text-sm font-medium">

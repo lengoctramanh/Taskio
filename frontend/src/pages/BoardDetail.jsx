@@ -103,7 +103,7 @@ function BoardDetail() {
   return (
     <div>
       <Link
-        to="/"
+        to="/dashboard"
         className="mb-4 inline-block text-sm font-medium text-slate-700 hover:underline"
       >
         Quay lại Dashboard
