@@ -7,6 +7,7 @@ const {
   getUsers,
   updateUserStatus,
   updateUserRole,
+  updateUserProfile
 } = require("../controllers/admin.controller");
 
 const router = express.Router();
@@ -18,5 +19,7 @@ router.get("/users", getUsers);
 router.put("/users/:id/status", updateUserStatus);
 
 router.put("/users/:id/role", updateUserRole);
+
+router.put("/users/:id/profile", updateUserProfile);
 
 module.exports = router;

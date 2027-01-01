@@ -1,26 +1,44 @@
 const jwt = require("jsonwebtoken");
+const prisma = require("../config/prisma");
 
-const authMiddleware = (req, res, next) => {
+const authMiddleware = async (req, res, next) => {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader?.startsWith("Bearer ")) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  const token = authHeader.slice("Bearer ".length);
+  let decoded;
+
   try {
-    const authHeader = req.headers.authorization;
+    decoded = jwt.verify(token, process.env.JWT_SECRET);
+  } catch {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
 
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      return res.status(401).json({
-        message: "Unauthorized",
-      });
+  if (!Number.isSafeInteger(decoded?.id) || decoded.id <= 0) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: decoded.id },
+      select: { role: true, status: true },
+    });
+
+    if (!user) {
+      return res.status(401).json({ message: "Unauthorized" });
     }
 
-    const token = authHeader.split(" ")[1];
+    if (user.status === "blocked") {
+      return res.status(403).json({ message: "Tài khoản đã bị khóa." });
+    }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    req.user = decoded;
-
-    next();
+    req.user = { ...decoded, role: user.role, status: user.status };
+    return next();
   } catch (error) {
-    return res.status(401).json({
-      message: "Unauthorized",
-    });
+    return next(error);
   }
 };
 
