@@ -39,6 +39,12 @@ const updateUserStatus = async (req, res) => {
       });
     }
 
+    if (userId === req.user.id && status === "blocked") {
+      return res.status(403).json({
+        message: "Bạn không thể tự khóa tài khoản của mình.",
+      });
+    }
+
     const user = await prisma.user.update({
       where: {
         id: userId,
@@ -82,6 +88,12 @@ const updateUserRole = async (req, res) => {
       });
     }
 
+    if (userId === req.user.id && role === "user") {
+      return res.status(403).json({
+        message: "Bạn không thể tự hạ quyền Admin của mình.",
+      });
+    }
+
     const user = await prisma.user.update({
       where: {
         id: userId,
@@ -113,9 +125,68 @@ const updateUserRole = async (req, res) => {
     });
   }
 };
+const updateUserProfile = async (req, res, next) => {
+  const userId = Number(req.params.id);
+  const { name, avatar } = req.body ?? {};
 
+  if (!Number.isSafeInteger(userId) || userId <= 0) {
+    return res.status(400).json({ message: "ID người dùng không hợp lệ." });
+  }
+
+  if (typeof name !== "string" || !name.trim()) {
+    return res.status(400).json({
+      message: "Tên hiển thị không được để trống.",
+    });
+  }
+
+  if (avatar !== null && typeof avatar !== "string") {
+    return res.status(400).json({ message: "URL ảnh đại diện không hợp lệ." });
+  }
+
+  const avatarUrl = avatar?.trim() || null;
+
+  if (avatarUrl) {
+    try {
+      const url = new URL(avatarUrl);
+
+      if (!["http:", "https:"].includes(url.protocol)) {
+        return res.status(400).json({
+          message: "URL ảnh đại diện phải dùng HTTP hoặc HTTPS.",
+        });
+      }
+    } catch {
+      return res.status(400).json({ message: "URL ảnh đại diện không hợp lệ." });
+    }
+  }
+
+  try {
+    const user = await prisma.user.update({
+      where: { id: userId },
+      data: { name: name.trim(), avatar: avatarUrl },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        avatar: true,
+        role: true,
+        status: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+
+    return res.json({ message: "Đã cập nhật hồ sơ người dùng.", user });
+  } catch (error) {
+    if (error.code === "P2025") {
+      return res.status(404).json({ message: "Không tìm thấy người dùng." });
+    }
+
+    return next(error);
+  }
+};
 module.exports = {
   getUsers,
   updateUserStatus,
   updateUserRole,
+  updateUserProfile
 };

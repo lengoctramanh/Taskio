@@ -9,7 +9,7 @@ import ProtectedRoute from '../components/ProtectedRoute'
 import MainLayout from '../layouts/MainLayout'
 import AuthLayout from '../layouts/AuthLayout'
 import Home from '../pages/Home'
-
+import AdminUsers from '../pages/AdminUsers'
 function AppRoutes() {
   return (
     <BrowserRouter>
@@ -28,6 +28,7 @@ function AppRoutes() {
           }
         >
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/admin" element={<AdminUsers />} />
           <Route path="/boards/:id" element={<BoardDetail />} />
           <Route path="/profile" element={<Profile />} />
         </Route>

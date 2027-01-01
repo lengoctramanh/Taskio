@@ -29,7 +29,7 @@ function Login() {
     try {
       const response = await axiosClient.post('/api/auth/login', form)
       saveToken(response.data.token)
-      navigate('/dashboard')
+      navigate(response.data.user.role === 'admin' ? '/admin' : '/dashboard')
     } catch (error) {
       setError(error.response?.data?.message || 'Không thể đăng nhập. Vui lòng thử lại.')
     } finally {
