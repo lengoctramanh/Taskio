@@ -193,6 +193,76 @@ async function updateCard(req, res, next) {
   }
 }
 
+async function moveCard(req, res, next) {
+  const { targetListId, anchorCardId = null, placement = "after" } = req.body ?? {};
+  const cardId = req.cardId;
+
+  if (
+    !Number.isSafeInteger(targetListId) || targetListId <= 0 ||
+    (anchorCardId !== null && (!Number.isSafeInteger(anchorCardId) || anchorCardId <= 0 || anchorCardId === cardId)) ||
+    !["before", "after"].includes(placement)
+  ) {
+    return res.status(400).json({ message: "Vị trí thả thẻ không hợp lệ." });
+  }
+
+  try {
+    const result = await prisma.$transaction(async (tx) => {
+      const source = await tx.card.findFirst({
+        where: ownedCard(cardId, req.user.id),
+        include: { list: { select: { boardId: true } } },
+      });
+      if (!source) return null;
+
+      const destination = await tx.list.findFirst({
+        where: { id: targetListId, boardId: source.list.boardId },
+        select: { id: true },
+      });
+      if (!destination) return null;
+
+      const listIds = [...new Set([source.listId, targetListId])];
+      const existingCards = await tx.card.findMany({
+        where: { listId: { in: listIds } },
+        orderBy: [{ position: "asc" }, { id: "asc" }],
+      });
+
+      const lists = listIds.map((id) => ({
+        id,
+        cards: existingCards.filter((card) => card.listId === id && card.id !== cardId),
+      }));
+      const targetCards = lists.find((list) => list.id === targetListId).cards;
+      const anchorIndex = targetCards.findIndex((card) => card.id === anchorCardId);
+      if (anchorCardId !== null && anchorIndex === -1) return null;
+
+      const insertAt = anchorCardId === null
+        ? targetCards.length
+        : anchorIndex + (placement === "after" ? 1 : 0);
+      targetCards.splice(insertAt, 0, existingCards.find((card) => card.id === cardId));
+
+      return Promise.all(lists.map(async ({ id, cards }) => ({
+        id,
+        cards: await Promise.all(cards.map((card, position) => {
+          if (card.listId === id && card.position === position) return card;
+          return tx.card.update({
+            where: { id: card.id },
+            data: { listId: id, position },
+          });
+        })),
+      })));
+    }, { isolationLevel: "Serializable" });
+
+    if (!result) {
+      return res.status(404).json({ message: "Không tìm thấy thẻ hoặc vị trí đích." });
+    }
+
+    return res.json({ data: result });
+  } catch (error) {
+    if (error.code === "P2034" || error.code === "P2025" || error.code === "P2003") {
+      return res.status(409).json({ message: "Bảng vừa thay đổi. Vui lòng tải lại rồi thử chuyển thẻ." });
+    }
+    return next(error);
+  }
+}
+
 async function deleteCard(req, res, next) {
   try {
     await prisma.card.delete({
@@ -213,5 +283,6 @@ module.exports = {
   createCard,
   getCardById,
   updateCard,
+  moveCard,
   deleteCard,
 };

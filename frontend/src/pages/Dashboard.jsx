@@ -58,6 +58,7 @@ function Dashboard() {
   const handleSave = async (event) => {
     event.preventDefault()
     if (busy) return
+    const formElement = event.currentTarget
 
     if (!form.title.trim()) {
       setError('Tên board không được để trống')
@@ -84,6 +85,9 @@ function Dashboard() {
         const response = await createBoard(payload)
         setBoards((currentBoards) => [response.data.data, ...currentBoards])
         setCreateForm(emptyForm)
+        if (formElement.contains(document.activeElement)) {
+          titleInput.current?.focus()
+        }
       }
     } catch (error) {
       const fallback = editForm ? 'Không thể cập nhật board' : 'Không thể tạo board'
@@ -134,16 +138,17 @@ function Dashboard() {
           {editForm ? 'Sửa board' : 'Tạo board mới'}
         </h2>
 
-        <fieldset disabled={pendingAction !== null}>
-          <div className="grid gap-4 md:grid-cols-2">
+        <fieldset className="flex flex-wrap items-center gap-3">
+          <div className="grid w-full min-w-0 gap-3 sm:grid-cols-2 md:w-auto md:flex-1">
             <input
               ref={titleInput}
               name="title"
               aria-label="Tên board"
               value={form.title}
               onChange={handleChange}
+              readOnly={pendingAction !== null}
               placeholder="Tên board"
-              className="rounded border px-3 py-2"
+              className="min-w-0 rounded border px-3 py-2"
             />
 
             <input
@@ -151,15 +156,16 @@ function Dashboard() {
               aria-label="Mô tả"
               value={form.description}
               onChange={handleChange}
+              readOnly={pendingAction !== null}
               placeholder="Mô tả"
-              className="rounded border px-3 py-2"
+              className="min-w-0 rounded border px-3 py-2"
             />
           </div>
 
           <button
             type="submit"
             disabled={busy}
-            className="mt-4 rounded bg-slate-900 px-4 py-2 text-white disabled:opacity-50"
+            className="rounded bg-slate-900 px-4 py-2 text-white disabled:opacity-50"
           >
             {pendingAction === 'save' ? 'Đang lưu...' : saveLabel}
           </button>
@@ -167,7 +173,8 @@ function Dashboard() {
             <button
               type="button"
               onClick={cancelEdit}
-              className="ml-2 mt-4 rounded border px-4 py-2 disabled:opacity-50"
+              disabled={busy}
+              className="rounded border px-4 py-2 disabled:opacity-50"
             >
               Hủy
             </button>
@@ -185,13 +192,7 @@ function Dashboard() {
         <p className="text-slate-600">
           Đang tải danh sách board...
         </p>
-      ) : boards.length === 0 ? (
-        <div className="rounded-lg bg-white p-6 text-center shadow">
-          <p className="text-slate-600">
-            Bạn chưa có board nào.
-          </p>
-        </div>
-      ) : (
+      ) : boards.length > 0 && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {boards.map((board) => (
             <article key={board.id} className="rounded-lg bg-white shadow">
@@ -205,7 +206,7 @@ function Dashboard() {
                   {board.description || 'Không có mô tả'}
                 </p>
               </Link>
-              <div className="flex gap-2 border-t border-slate-100 px-5 py-3">
+              <div className="flex flex-wrap items-center gap-1 border-t border-slate-100 px-5 py-3">
                 <button
                   type="button"
                   onClick={() => handleEdit(board)}

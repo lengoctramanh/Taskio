@@ -28,5 +28,8 @@ export const createCard = (data) =>
 export const updateCard = (id, data) =>
   axiosClient.put(`/api/cards/${id}`, data)
 
+export const moveCard = (id, data) =>
+  axiosClient.put(`/api/cards/${id}/move`, data)
+
 export const deleteCard = (id) =>
   axiosClient.delete(`/api/cards/${id}`)

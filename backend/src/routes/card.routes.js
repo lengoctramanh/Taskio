@@ -18,6 +18,7 @@ router.param("id", (req, res, next, value) => {
 router.post("/", cardController.createCard);
 router.get("/:id", cardController.getCardById);
 router.put("/:id", cardController.updateCard);
+router.put("/:id/move", cardController.moveCard);
 router.delete("/:id", cardController.deleteCard);
 
 module.exports = router;
