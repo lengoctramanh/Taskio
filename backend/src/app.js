@@ -9,8 +9,25 @@ const cardRoutes = require("./routes/card.routes");
 const adminRoutes = require("./routes/admin.routes");
 
 const app = express();
+app.use(
+  "/api/auth/oauth/complete",
+  cors({
+    origin: process.env.FRONTEND_URL,
+    credentials: true,
+  }),
+);
+app.use(
+  cors((req, callback) => {
+    if (req.path === "/api/auth/oauth/complete") {
+      return callback(null, {
+        origin: process.env.FRONTEND_URL,
+        credentials: true,
+      });
+    }
 
-app.use(cors());
+    return callback(null, {});
+  }),
+);
 app.use(express.json());
 
 app.use("/api/auth", authRoutes);

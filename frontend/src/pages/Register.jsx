@@ -1,87 +1,101 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import axiosClient from '../api/axiosClient'
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import axiosClient from "../api/axiosClient";
+import AuthForm from "../components/AuthForm";
+import OAuthButtons from "../components/OAuthButtons";
+import PasswordField from "../components/PasswordField";
 
 function Register() {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   const [form, setForm] = useState({
-    name: '',
-    email: '',
-    password: '',
-  })
-  const [error, setError] = useState('')
-  const [submitting, setSubmitting] = useState(false)
+    name: "",
+    email: "",
+    password: "",
+  });
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (event) => {
     setForm({
       ...form,
       [event.target.name]: event.target.value,
-    })
-  }
+    });
+  };
 
   const handleSubmit = async (event) => {
-    event.preventDefault()
-    if (submitting) return
+    event.preventDefault();
+    if (submitting) return;
 
-    setError('')
-    setSubmitting(true)
+    setError("");
+    setSubmitting(true);
     try {
-      await axiosClient.post('/api/auth/register', form)
-      navigate('/login')
+      await axiosClient.post("/api/auth/register", form);
+      navigate("/login");
     } catch (error) {
-      setError(error.response?.data?.message || 'Không thể đăng ký. Vui lòng thử lại.')
+      setError(
+        error.response?.data?.message || "Không thể đăng ký. Vui lòng thử lại.",
+      );
     } finally {
-      setSubmitting(false)
+      setSubmitting(false);
     }
-  }
+  };
 
   return (
-    <form onSubmit={handleSubmit} className="w-full max-w-md rounded bg-white p-6 shadow">
-      <h1 className="mb-6 text-2xl font-bold">Register</h1>
-
-      <input
-        name="name"
-        placeholder="Name"
-        value={form.name}
-        onChange={handleChange}
-        className="mb-4 w-full rounded border px-3 py-2"
-      />
-
-      <input
-        name="email"
-        type="email"
-        placeholder="Email"
-        value={form.email}
-        onChange={handleChange}
-        className="mb-4 w-full rounded border px-3 py-2"
-      />
-
-      <input
-        name="password"
-        type="password"
-        placeholder="Password"
-        value={form.password}
-        onChange={handleChange}
-        className="mb-4 w-full rounded border px-3 py-2"
-      />
+    <AuthForm title="Tạo tài khoản" onSubmit={handleSubmit}>
+      <div className="mb-4 grid gap-3.5">
+        <label className="grid gap-1.5 text-sm font-semibold text-slate-800">
+          Họ tên
+          <input
+            name="name"
+            autoComplete="name"
+            placeholder="Tên của bạn"
+            value={form.name}
+            onChange={handleChange}
+            className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-950 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+          />
+        </label>
+        <label className="grid gap-1.5 text-sm font-semibold text-slate-800">
+          Email
+          <input
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="ban@example.com"
+            value={form.email}
+            onChange={handleChange}
+            className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-950 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+          />
+        </label>
+        <PasswordField
+          autoComplete="new-password"
+          value={form.password}
+          onChange={handleChange}
+        />
+      </div>
 
       {error && (
-        <p role="alert" className="mb-4 text-sm text-red-700">{error}</p>
+        <p role="alert" className="mb-4 text-sm text-red-700">
+          {error}
+        </p>
       )}
-
       <button
         type="submit"
         disabled={submitting}
-        className="w-full rounded bg-slate-900 px-4 py-2 text-white disabled:opacity-50"
+        className="min-h-12 w-full cursor-pointer rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-default disabled:opacity-50"
       >
-        {submitting ? 'Đang đăng ký…' : 'Register'}
+        {submitting ? "Đang đăng ký…" : "Đăng ký"}
       </button>
 
-      <p className="mt-4 text-sm">
-        Đã có tài khoản? <Link to="/login" className="font-medium">Login</Link>
+      <OAuthButtons />
+
+      <p className="mt-5 text-center text-sm text-slate-600">
+        Đã có tài khoản?{" "}
+        <Link to="/login" className="rounded-sm font-semibold text-indigo-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+          Đăng nhập
+        </Link>
       </p>
-    </form>
-  )
+    </AuthForm>
+  );
 }
 
-export default Register
+export default Register;

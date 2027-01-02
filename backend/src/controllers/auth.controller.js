@@ -81,7 +81,8 @@ const login = async (req, res) => {
       });
     }
 
-    const isMatch = await bcrypt.compare(password, user.password);
+    const isMatch =
+  user.password !== null && (await bcrypt.compare(password, user.password));
 
     if (!isMatch) {
       return res.status(400).json({

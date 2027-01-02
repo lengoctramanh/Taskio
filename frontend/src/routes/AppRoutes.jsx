@@ -10,6 +10,7 @@ import MainLayout from '../layouts/MainLayout'
 import AuthLayout from '../layouts/AuthLayout'
 import Home from '../pages/Home'
 import AdminUsers from '../pages/AdminUsers'
+import OAuthCallback from '../pages/OAuthCallback'
 function AppRoutes() {
   return (
     <BrowserRouter>
@@ -18,6 +19,7 @@ function AppRoutes() {
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/auth/callback" element={<OAuthCallback />} />
         </Route>
 
         <Route
